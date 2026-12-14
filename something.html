@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -16,7 +17,7 @@
           let arr = new Array(cols)
 
           let i = 0;
-          while (i < arr.length){
+          while (i < cols){
             arr[i] = new Array(rows);
           i++;}
           return arr;
@@ -26,7 +27,7 @@
         let grid;
         let next;
         let cols, rows;
-        let resolution = 4;
+        let resolution = 20;
        
        
        
@@ -46,32 +47,16 @@
               grid [i][j] = floor(random(2));
             j++;}
           i++;}
+
+          change_sped();
         }
 
 
-        function draw(){ // стереть и нарисовать
-          background(0);
-         
-          speed = Number(document.getElementById("slider").value) * 10 + 1;
-          frameRate(speed);
+        let timer;
 
-          let i = 0;
-          while (i < cols){
-            let j = 0;
-            while (j < rows){
-
-              let x = i * resolution;
-              let y = j * resolution;
-              if (grid[i][j] == 1){
-                fill(255);
-                rect(x, y, resolution-1, resolution-1);
-              }
-            j++;}
-          i++;}
-
-         
+        function update(){
           // следующее состояние сетки
-          i = 0;
+          let i = 0;
           while (i < cols){
             let j = 0;
             while (j < rows){
@@ -94,6 +79,44 @@
           let temp = grid;
           grid = next;
           next = temp;
+        }
+
+        function mousePressed(){
+          let x = floor (mouseX / resolution);
+          let y = floor (mouseY / resolution);
+
+            if (grid[x][y] == 0){
+              grid[x][y] = 1;
+            } else {
+              grid[x][y] = 0;
+            }
+        }
+
+        function change_sped(){
+          clearInterval(timer);
+          let speed = Number(document.getElementById("slider").value);
+          if (speed != 0){
+            timer = setInterval(update, 1000/speed);
+          }
+          console.log(speed)
+        }
+
+        function draw(){ // стереть и нарисовать
+          background(0);
+         
+          let i = 0;
+          while (i < cols){
+            let j = 0;
+            while (j < rows){
+
+              let x = i * resolution;
+              let y = j * resolution;
+              if (grid[i][j] == 1){
+                fill(255);
+                rect(x, y, resolution-1, resolution-1);
+              }
+            j++;}
+          i++;}
         }
 
 
@@ -127,7 +150,7 @@
     </script>
   <button onclick="setup()">обновить</button>
   <button onclick="clean()">очистить</button>
-  <button onclick="frameRate(0)">остановить</button>
-  <input  type="range", min="0", max="10", step="1", id="slider">
+  <input  type="range", min="0", max="50", step="1", id="slider", value="1", oninput="change_sped()">
 </body>
 </html>
+
